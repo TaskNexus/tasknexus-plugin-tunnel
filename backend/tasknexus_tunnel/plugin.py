@@ -4,7 +4,6 @@ from plugin_system.base import (
     TaskNexusPlugin,
 )
 
-from .agent_client import verify_internal_relay_token
 from .config_schema import (
     PLUGIN_ID,
     TunnelGlobalConfigHandler,
@@ -23,6 +22,8 @@ class TunnelWebhookPublicRelayService:
     def verify_relay_request(self, request) -> bool:
         if not is_webhook_channel_active():
             return False
+        from .agent_client import verify_internal_relay_token
+
         return verify_internal_relay_token(request)
 
 

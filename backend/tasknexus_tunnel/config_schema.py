@@ -5,7 +5,6 @@ from django.core.cache import cache
 
 from plugin_system.base import PluginGlobalConfigHandler
 from plugin_system.crypto import decrypt_secret, encrypt_secret
-from plugin_system.models import PluginGlobalConfig
 
 PLUGIN_ID = "tunnel"
 CHANNEL_WEBHOOK = "webhook"
@@ -154,6 +153,8 @@ def resolve_decrypted_shared_token(secrets: dict) -> str:
 
 
 def get_tunnel_runtime_config() -> dict:
+    from plugin_system.models import PluginGlobalConfig
+
     record = PluginGlobalConfig.objects.filter(plugin_id=PLUGIN_ID).first()
     raw_config = record.config if record is not None else {}
     raw_secrets = record.secrets if record is not None and isinstance(record.secrets, dict) else {}
