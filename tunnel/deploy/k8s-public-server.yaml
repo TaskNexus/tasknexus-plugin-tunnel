@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasknexus-tunnel-server
+  namespace: tasknexus
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tasknexus-tunnel-server
+  template:
+    metadata:
+      labels:
+        app: tasknexus-tunnel-server
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tasknexus-tunnel-server
+          image: ghcr.io/tasknexus/tasknexus-tunnel:1.0.0
+          args:
+            - server
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: LISTEN_ADDR
+              value: ":8090"
+            - name: TUNNEL_SHARED_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tasknexus-tunnel-server-secret
+                  key: tunnel_shared_token
+            - name: ALLOWED_CHANNELS
+              value: "webhook"
+            - name: MAX_BODY_BYTES
+              value: "1048576"
+            - name: AGENT_WAIT_TIMEOUT_SECONDS
+              value: "2"
+            - name: REQUEST_TIMEOUT_SECONDS
+              value: "15"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasknexus-tunnel-server
+  namespace: tasknexus
+spec:
+  type: ClusterIP
+  selector:
+    app: tasknexus-tunnel-server
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+      protocol: TCP

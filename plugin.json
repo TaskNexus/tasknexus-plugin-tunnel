@@ -1,0 +1,78 @@
+{
+  "id": "tunnel",
+  "name": "公网隧道",
+  "version": "1.0.0",
+  "description": "通过出向 WSS 多路复用反向隧道连接公网与内网，在不暴露内网入站端口的前提下按能力开关安全开放指定入口（当前支持 Webhook 工作流触发）。",
+  "author": "TaskNexus",
+  "homepage": "https://github.com/TaskNexus/tasknexus-plugin-tunnel",
+  "icon": "_assets/icon.svg",
+  "icon_dark": "_assets/icon_dark.svg",
+  "category": "devops",
+  "tags": [
+    "tunnel",
+    "webhook",
+    "network",
+    "gateway"
+  ],
+  "min_platform_version": "1.0.0",
+  "sdk_version": "^2.15.0",
+  "backend": {
+    "entry": "tasknexus_tunnel.plugin:TunnelPlugin",
+    "app_label": "tasknexus_tunnel",
+    "python_path": "backend",
+    "requirements": "backend/requirements.txt"
+  },
+  "frontend": {
+    "entry": "frontend/dist/index.js",
+    "styles": [
+      "frontend/dist/style.css"
+    ]
+  },
+  "services": [
+    {
+      "name": "agent",
+      "display_name": "公网隧道内网代理",
+      "port": 8791,
+      "health_path": "/health",
+      "startup_timeout_seconds": 30,
+      "auth": {
+        "mode": "bearer",
+        "token_env": "TUNNEL_CONTROL_TOKEN"
+      },
+      "env": {
+        "CONTROL_BIND_ADDR": "0.0.0.0:${PORT}",
+        "TASKNEXUS_BACKEND_URL": "${HOST_INTERNAL_URL}"
+      },
+      "container": {
+        "image": "registry.cn-hangzhou.aliyuncs.com/tasknexus/tasknexus-tunnel:1.0.0",
+        "replicas": 2,
+        "args": [
+          "agent",
+          "--managed"
+        ],
+        "resources": {
+          "cpu_request": "50m",
+          "cpu_limit": "200m",
+          "memory_request": "32Mi",
+          "memory_limit": "128Mi"
+        }
+      },
+      "binary": {
+        "platforms": {
+          "linux-amd64": {
+            "url": "https://github.com/TaskNexus/tasknexus-plugin-tunnel/releases/download/v1.0.0/tasknexus-tunnel-linux-amd64",
+            "sha256": "27dad0d3e3b911b6b5aac2e8be92a62361d83ce8b28d18aee9d46997594e31d0"
+          },
+          "linux-arm64": {
+            "url": "https://github.com/TaskNexus/tasknexus-plugin-tunnel/releases/download/v1.0.0/tasknexus-tunnel-linux-arm64",
+            "sha256": "f03dd072e8726a8d5e563243d262dbd57fe93958001b439be0a09edb87baff41"
+          }
+        },
+        "args": [
+          "agent",
+          "--managed"
+        ]
+      }
+    }
+  ]
+}

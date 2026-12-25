@@ -1,0 +1,20 @@
+services:
+  tasknexus-tunnel-server:
+    image: ${TUNNEL_IMAGE:-ghcr.io/tasknexus/tasknexus-tunnel:1.0.0}
+    command: ["server"]
+    ports:
+      - "${TUNNEL_PORT:-8090}:8090"
+    environment:
+      LISTEN_ADDR: ":8090"
+      TUNNEL_SHARED_TOKEN: "${TUNNEL_SHARED_TOKEN:?TUNNEL_SHARED_TOKEN must be set}"
+      ALLOWED_CHANNELS: "${ALLOWED_CHANNELS:-webhook}"
+      ALLOWED_SOURCE_CIDRS: "${ALLOWED_SOURCE_CIDRS:-}"
+      MAX_BODY_BYTES: "${MAX_BODY_BYTES:-1048576}"
+      AGENT_WAIT_TIMEOUT_SECONDS: "${AGENT_WAIT_TIMEOUT_SECONDS:-2}"
+      REQUEST_TIMEOUT_SECONDS: "${REQUEST_TIMEOUT_SECONDS:-15}"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
