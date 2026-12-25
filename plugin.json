@@ -61,11 +61,11 @@
         "platforms": {
           "linux-amd64": {
             "url": "https://github.com/TaskNexus/tasknexus-plugin-tunnel/releases/download/v1.0.0/tasknexus-tunnel-linux-amd64",
-            "sha256": "27dad0d3e3b911b6b5aac2e8be92a62361d83ce8b28d18aee9d46997594e31d0"
+            "sha256": "659d5369b13f00272e81d3ac2008529866a70e9e60af0fca16f49fcc3af5c4b6"
           },
           "linux-arm64": {
             "url": "https://github.com/TaskNexus/tasknexus-plugin-tunnel/releases/download/v1.0.0/tasknexus-tunnel-linux-arm64",
-            "sha256": "f03dd072e8726a8d5e563243d262dbd57fe93958001b439be0a09edb87baff41"
+            "sha256": "6312f7b509d375e9c29adef20450e87348a7c69a1e04c596bb13e8bdd8d9414c"
           }
         },
         "args": [
