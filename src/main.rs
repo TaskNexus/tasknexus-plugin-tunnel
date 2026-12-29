@@ -4,16 +4,17 @@ use std::sync::Arc;
 
 use axum::ServiceExt;
 use sqlx::postgres::PgPoolOptions;
-use tasknexus_plugin_tunnel::{TunnelPluginState, build_service};
+use tasknexus_plugin_tunnel::{TunnelPluginState, build_service, ensure_tunnel_schema};
 use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt().init();
-    let bind_addr: SocketAddr = std::env::var("PLUGIN_BIND_ADDR")
+    let bind_address: SocketAddr = std::env::var("PLUGIN_BIND_ADDR")
         .unwrap_or_else(|_| "127.0.0.1:18110".to_string())
         .parse()?;
     let data_dir = std::env::var("PLUGIN_DATA_DIR").ok().map(PathBuf::from);
+    let internal_token = std::env::var("PLUGIN_INTERNAL_TOKEN").unwrap_or_default();
     let control_token = std::env::var("TUNNEL_CONTROL_TOKEN").unwrap_or_default();
     let host_url = std::env::var("TASKNEXUS_HOST_URL")
         .unwrap_or_else(|_| "http://127.0.0.1:8080".to_string());
@@ -24,15 +25,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .max_connections(10)
         .connect(&database_url)
         .await?;
-    let state = Arc::new(TunnelPluginState::with_pg(
+    ensure_tunnel_schema(&pool).await?;
+    let state = Arc::new(TunnelPluginState::with_tokens(
         Some(pool),
         host_url,
         data_dir,
+        internal_token,
         control_token,
     ));
     let service = build_service(state);
-    let listener = tokio::net::TcpListener::bind(bind_addr).await?;
-    info!("TaskNexus 公网隧道插件 Worker 已启动：{bind_addr}");
+    let listener = tokio::net::TcpListener::bind(bind_address).await?;
+    info!("TaskNexus 公网隧道插件 Worker 已启动：{bind_address}");
     axum::serve(
         listener,
         ServiceExt::<axum::extract::Request>::into_make_service(service),

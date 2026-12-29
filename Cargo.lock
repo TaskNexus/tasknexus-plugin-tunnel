@@ -2129,7 +2129,7 @@ dependencies = [
 
 [[package]]
 name = "tasknexus-plugin-tunnel"
-version = "1.0.2"
+version = "1.0.4"
 dependencies = [
  "axum",
  "base64 0.22.1",
