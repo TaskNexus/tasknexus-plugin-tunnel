@@ -1,7 +1,7 @@
 {
   "id": "tunnel",
   "name": "公网隧道",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "通过出向 WSS 多路复用反向隧道连接公网与内网，在不暴露内网入站端口的前提下按能力开关安全开放指定入口（当前支持 Webhook 工作流触发）。",
   "author": "TaskNexus",
   "homepage": "https://github.com/TaskNexus/tasknexus-plugin-tunnel",
